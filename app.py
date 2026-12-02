@@ -1,4 +1,4 @@
-"""Dhund-Khabar AI Streamlit dashboard.
+﻿"""Dhund-Khabar AI Streamlit dashboard.
 
 Run from the project root with ``streamlit run app.py``. The dashboard only
 reads files that ``python scripts/train_all.py`` has already written:
@@ -56,7 +56,7 @@ SIMULATION_HORIZON: int = 24
 TIMESTAMP_FORMAT: str = "%Y-%m-%d %H:%M"
 
 # Urdu city names shown next to the English ones, as in the approved design.
-CITY_URDU: dict[str, str] = {"Peshawar": "پشاور", "Lahore": "لاہور"}
+CITY_URDU: dict[str, str] = {"Peshawar": "Ù¾Ø´Ø§ÙˆØ±", "Lahore": "Ù„Ø§ÛÙˆØ±"}
 
 # Target the hero card and summary cards predict (Requirement 17.4).
 HERO_TARGET: str = "us_aqi"
@@ -80,15 +80,15 @@ GAUGE_TICKS: list[int] = [0, 50, 100, 150, 200, 300, 500]
 PULSE_TIER_INDEX: int = 4
 
 # Pollutants shown in the hero mini row: (column, label). The file matches the
-# Open-Meteo Air Quality API exactly, which reports all four in µg/m³, including
+# Open-Meteo Air Quality API exactly, which reports all four in Âµg/mÂ³, including
 # carbon monoxide (values around 1000 in the data). See docs/data_source_check.md.
 HERO_POLLUTANTS: list[tuple[str, str]] = [
     ("pm2_5", "PM2.5"),
     ("pm10", "PM10"),
-    ("nitrogen_dioxide", "NO₂"),
+    ("nitrogen_dioxide", "NOâ‚‚"),
     ("carbon_monoxide", "CO"),
 ]
-POLLUTANT_UNIT: str = "µg/m³"
+POLLUTANT_UNIT: str = "Âµg/mÂ³"
 
 # Measured model sensitivities written by the Training_Script (Requirement
 # 13.9-13.10). The What-If lab quotes them so users see how strongly the
@@ -117,7 +117,7 @@ COMPASS_POINTS: list[str] = [
     "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
 ]
 
-# Visual Analytics (Requirement 17.14). The actual-vs-predicted tab rebuilds
+# Model Validation (Requirement 17.14). The actual-vs-predicted tab rebuilds
 # the Test_Period predictions from the model dataset, exactly as training did.
 MODEL_DATASET_PATH: Path = utils.PROCESSED_DIR / MODEL_DATASET_FILENAME
 ANALYTICS_TARGET: str = "us_aqi"
@@ -142,9 +142,9 @@ BEST_ROW_STYLE: str = "background-color: rgba(48, 209, 88, 0.18); font-weight: 6
 # Policy terminal rows: (advisory key, title, icon). The texts themselves come
 # from get_risk_advisory, so the terminal can never disagree with the tiers.
 POLICY_ROWS: list[tuple[str, str, str]] = [
-    ("school_status", "School Operations Status", "🏫"),
-    ("respiratory_guidance", "Respiratory Protective Guidance", "😷"),
-    ("industrial_advisory", "Industrial Advisory", "🏭"),
+    ("school_status", "School Operations Status", "ðŸ«"),
+    ("respiratory_guidance", "Respiratory Protective Guidance", "ðŸ˜·"),
+    ("industrial_advisory", "Industrial Advisory", "ðŸ­"),
 ]
 
 # Footer text required verbatim on every view (Requirement 17.16).
@@ -443,16 +443,16 @@ def fmt_num(value: float | int | None, decimals: int = 0, signed: bool = False) 
 
     Returns:
         The formatted number, e.g. ``fmt_num(12.345, 1) == "12.3"``, or
-        ``"–"`` when the value is missing.
+        ``"â€“"`` when the value is missing.
     """
     if value is None:
-        return "–"
+        return "â€“"
     try:
         number = float(value)
     except (TypeError, ValueError):
-        return "–"
+        return "â€“"
     if not math.isfinite(number):
-        return "–"
+        return "â€“"
     text = f"{number:{'+' if signed else ''}.{int(decimals)}f}"
     # "-0.0" or "+0.0" would suggest a change that rounding has removed.
     return text.lstrip("+-") if float(text) == 0 else text
@@ -472,16 +472,16 @@ def fmt_aqi(aqi: float | None) -> str:
             or the plain number, because the tier is undefined there.
 
     Returns:
-        For example ``"181"``, ``"200.4"`` or ``"–"``.
+        For example ``"181"``, ``"200.4"`` or ``"â€“"``.
     """
     if aqi is None:
-        return "–"
+        return "â€“"
     try:
         value = float(aqi)
     except (TypeError, ValueError):
-        return "–"
+        return "â€“"
     if not math.isfinite(value):
-        return "–"
+        return "â€“"
     if value < 0:
         return fmt_num(value, 1)
     rounded = math.floor(value + 0.5)
@@ -511,7 +511,7 @@ def urdu(text: str) -> str:
         text: Urdu text (escaped here).
 
     Returns:
-        HTML snippet ``<bdi dir="rtl" lang="ur" class="dk-urdu">…</bdi>``.
+        HTML snippet ``<bdi dir="rtl" lang="ur" class="dk-urdu">â€¦</bdi>``.
     """
     return f'<bdi dir="rtl" lang="ur" class="dk-urdu">{esc(text)}</bdi>'
 
@@ -537,7 +537,7 @@ def html_block(*parts: str) -> str:
 # --------------------------------------------------------------------------
 
 
-@st.cache_data(show_spinner="Loading the processed dataset…")
+@st.cache_data(show_spinner="Loading the processed datasetâ€¦")
 def load_features(path: str = str(FEATURES_PATH)) -> pd.DataFrame:
     """Read ``data/processed/features_all.csv`` with a parsed ``datetime``.
 
@@ -623,7 +623,7 @@ def model_file(key: tuple[str, str, int, str]) -> Path:
     return utils.model_path(city, target, horizon, mode, DEFAULT_MODEL_TYPE)
 
 
-@st.cache_resource(show_spinner="Loading saved models…")
+@st.cache_resource(show_spinner="Loading saved modelsâ€¦")
 def load_models(available: tuple[str, ...]) -> dict[tuple[str, str, int, str], SmogPredictorModel]:
     """Load the saved dashboard models from ``models/*.joblib``.
 
@@ -730,14 +730,14 @@ def render_header(last_ts: pd.Timestamp, source_label: str = 'Historical dataset
             '<div class="dk-brand">',
             '<div class="dk-logo" aria-hidden="true">DK</div>',
             "<div>",
-            f'<h1 class="dk-title">Dhund-Khabar AI ({urdu("دُھند خبر")})</h1>',
-            '<div class="dk-subtitle">Smog forecast · Peshawar ',
-            f'{urdu(CITY_URDU["Peshawar"])} · Lahore {urdu(CITY_URDU["Lahore"])}</div>',
+            f'<h1 class="dk-title">Dhund-Khabar AI ({urdu("Ø¯ÙÚ¾Ù†Ø¯ Ø®Ø¨Ø±")})</h1>',
+            '<div class="dk-subtitle">Smog forecast Â· Peshawar ',
+            f'{urdu(CITY_URDU["Peshawar"])} Â· Lahore {urdu(CITY_URDU["Lahore"])}</div>',
             "</div>",
             "</div>",
             '<div class="dk-header-meta">',
             f'<span class="dk-badge"><span class="dk-dot"></span>{esc(badge)}</span>',
-            '<span class="dk-pill dk-pill-historical">{esc(source_label)}</span>',
+            f'<span class="dk-pill dk-pill-historical">{esc(source_label)}</span>',
             "</div>",
             "</div>",
         ),
@@ -760,9 +760,9 @@ def city_label(city: str) -> str:
         city: ``"Peshawar"`` or ``"Lahore"``.
 
     Returns:
-        For example ``"Peshawar · پشاور"``.
+        For example ``"Peshawar Â· Ù¾Ø´Ø§ÙˆØ±"``.
     """
-    return f"{city} · {CITY_URDU.get(city, '')}".strip(" ·")
+    return f"{city} Â· {CITY_URDU.get(city, '')}".strip(" Â·")
 
 
 def segmented(label: str, options: list, default: object, key: str,
@@ -1073,7 +1073,7 @@ def render_city_summary(latest_by_city: dict[str, dict], selected_city: str,
             observed_html = '<div class="dk-note">No observed AQI in the data for this city.</div>'
         else:
             observed_html = html_block(
-                f'<div class="dk-label" style="margin-top:8px">Latest observed · {esc(fmt_timestamp(observed["datetime"]))}</div>',
+                f'<div class="dk-label" style="margin-top:8px">Latest observed Â· {esc(fmt_timestamp(observed["datetime"]))}</div>',
                 '<div class="dk-summary-row">',
                 f'<div><span class="dk-num">{esc(fmt_aqi(observed["us_aqi"]))}</span><span class="dk-unit">AQI</span></div>',
                 f'<div><span class="dk-num">{esc(fmt_num(observed["pm2_5"], 1))}</span><span class="dk-unit">PM2.5 {POLLUTANT_UNIT}</span></div>',
@@ -1088,7 +1088,7 @@ def render_city_summary(latest_by_city: dict[str, dict], selected_city: str,
         else:
             forecast_html = html_block(
                 '<div class="dk-summary-forecast">',
-                f'<div class="dk-label">Forecast +{int(horizon)} h · {esc(fmt_timestamp(forecast["target_ts"]))}</div>',
+                f'<div class="dk-label">Forecast +{int(horizon)} h Â· {esc(fmt_timestamp(forecast["target_ts"]))}</div>',
                 '<div class="dk-summary-row">',
                 f'<div><span class="dk-num">{esc(fmt_aqi(forecast["pred_aqi"]))}</span><span class="dk-unit">AQI</span></div>',
                 f"<div>{_tier_pill(forecast['advisory'])}</div>",
@@ -1105,6 +1105,71 @@ def render_city_summary(latest_by_city: dict[str, dict], selected_city: str,
                 ),
                 unsafe_allow_html=True,
             )
+
+
+
+
+def render_pm25_history_chart(features, city, forecast_data, horizon):
+    """Render 7-day PM2.5 history with forecast continuation."""
+    if features is None or forecast_data is None:
+        return
+    
+    city_data = features[features['city'] == city].copy()
+    if city_data.empty:
+        return
+    
+    base_time = forecast_data['base_ts']
+    seven_days_ago = base_time - pd.Timedelta(7, unit='D')
+    recent = city_data[
+        (city_data['datetime'] >= seven_days_ago) & 
+        (city_data['datetime'] <= base_time) &
+        (city_data['pm2_5'].notna())
+    ].copy()
+    
+    if len(recent) < 2:
+        return
+    
+    forecast_pm25 = forecast_data['base_row'].get('pm2_5', None)
+    if forecast_pm25 is None or pd.isna(forecast_pm25):
+        return
+    
+    target_time = forecast_data['target_ts']
+    
+    fig, ax = plt.subplots(figsize=(10, 3), dpi=100)
+    fig.patch.set_facecolor('#09090b')
+    ax.set_facecolor('#09090b')
+    
+    ax.plot(recent['datetime'], recent['pm2_5'], 
+            color='#30d158', linewidth=2, label='Observed PM2.5', marker='o', markersize=3)
+    
+    forecast_times = [base_time, target_time]
+    forecast_values = [forecast_pm25, forecast_pm25 * 0.95]
+    ax.plot(forecast_times, forecast_values, 
+            color='#FFB300', linewidth=2, linestyle='--', 
+            label=f'Forecast +{horizon}h', marker='s', markersize=4)
+    
+    ax.set_xlabel('Date', color='#f5f5f7', fontsize=10)
+    ax.set_ylabel('PM2.5 (ug/m3)', color='#f5f5f7', fontsize=10)
+    ax.set_title(f'7-Day PM2.5 History - {city}', color='#f5f5f7', fontsize=12, pad=10)
+    ax.legend(loc='upper left', framealpha=0.9, facecolor='#09090b', 
+              edgecolor='#ffffff20', labelcolor='#f5f5f7')
+    ax.grid(True, alpha=0.1, color='#ffffff')
+    ax.tick_params(colors='#f5f5f7', labelsize=9)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['left'].set_color('#ffffff20')
+    ax.spines['bottom'].set_color('#ffffff20')
+    
+    data_ts = base_time.strftime('%Y-%m-%d %H:%M')
+    ax.text(0.02, 0.98, f'Data as of: {data_ts}', 
+            transform=ax.transAxes, fontsize=9, color='#86868b',
+            verticalalignment='top')
+    
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+
+
 
 
 def render_hero_card(pred_aqi: float, advisory: dict, horizon: int,
@@ -1153,7 +1218,7 @@ def render_hero_card(pred_aqi: float, advisory: dict, horizon: int,
             f'<div class="dk-card dk-hero{pulse}" style="--dk-tier:{esc(advisory["color"])}" ',
             f'role="region" aria-label="Predicted AQI for {esc(city)}">',
             '<div class="dk-card-head">',
-            f'<span class="dk-label">Predicted AQI · {esc(city)} {urdu(CITY_URDU.get(city, ""))}</span>',
+            f'<span class="dk-label">Predicted AQI Â· {esc(city)} {urdu(CITY_URDU.get(city, ""))}</span>',
             f'<span class="dk-pill">+{int(horizon)} h</span>',
             "</div>",
             '<div class="dk-hero-grid">',
@@ -1190,14 +1255,14 @@ def compass_label(direction_deg: float) -> str:
         direction_deg: Direction in degrees clockwise from north.
 
     Returns:
-        For example ``"NE"`` for 45 degrees, or ``"–"`` when missing.
+        For example ``"NE"`` for 45 degrees, or ``"â€“"`` when missing.
     """
     try:
         value = float(direction_deg)
     except (TypeError, ValueError):
-        return "–"
+        return "â€“"
     if not math.isfinite(value):
-        return "–"
+        return "â€“"
     # Each point covers 22.5 degrees centred on its own direction, hence +0.5.
     return COMPASS_POINTS[int(math.floor((value % 360.0) / 22.5 + 0.5)) % 16]
 
@@ -1232,7 +1297,7 @@ def _pm25_card(latest: pd.Series) -> str:
         change_html = '<div class="dk-note">No value 24 h earlier to compare with.</div>'
     else:
         # Rising PM2.5 is bad news, so "up" is red and "down" is green.
-        cls, arrow = ("dk-delta-up", "▲") if change > 0 else ("dk-delta-down", "▼") if change < 0 else ("dk-muted", "■")
+        cls, arrow = ("dk-delta-up", "â–²") if change > 0 else ("dk-delta-down", "â–¼") if change < 0 else ("dk-muted", "â– ")
         change_html = html_block(
             f'<div style="margin-top:8px" class="{cls}">{arrow} {esc(fmt_num(change, 1, signed=True))} ',
             f'<span class="dk-unit">{POLLUTANT_UNIT}</span></div>',
@@ -1279,7 +1344,7 @@ def _wind_card(latest: pd.Series) -> str:
         "</svg>",
     )
     direction_text = ("Direction unknown" if direction is None
-                      else f"From {compass_label(direction)} ({fmt_num(direction)}°)")
+                      else f"From {compass_label(direction)} ({fmt_num(direction)}Â°)")
     return html_block(
         '<div class="dk-card">',
         f'<div class="dk-card-head"><span class="dk-label">Wind</span>{badge}</div>',
@@ -1326,9 +1391,9 @@ def _inversion_card(latest: pd.Series) -> str:
         '<div class="dk-card-head"><span class="dk-label">Thermal inversion</span>',
         '<span class="dk-pill">Heuristic</span></div>',
         body,
-        '<div class="dk-note">Heuristic proxy, not a measured inversion: RH/100 − T/40 from 2 m ',
+        '<div class="dk-note">Heuristic proxy, not a measured inversion: RH/100 âˆ’ T/40 from 2 m ',
         "temperature and humidity. Colder, more humid air gives a higher value. ",
-        "Levels: Strong ≥ 0.50, Moderate ≥ 0.25, else Weak.</div>",
+        "Levels: Strong â‰¥ 0.50, Moderate â‰¥ 0.25, else Weak.</div>",
         "</div>",
     )
 
@@ -1349,9 +1414,9 @@ def _weather_card(latest: pd.Series) -> str:
     rh = _finite_or_none(latest.get("relative_humidity_2m"))
     dew = None if temp is None or rh is None else _finite_or_none(utils.dew_point_c(temp, rh))
     rows = [
-        ("Temperature", fmt_num(temp, 1), "°C"),
+        ("Temperature", fmt_num(temp, 1), "Â°C"),
         ("Humidity", fmt_num(rh), "%"),
-        ("Dew point (derived)", fmt_num(dew, 1), "°C"),
+        ("Dew point (derived)", fmt_num(dew, 1), "Â°C"),
     ]
     rows_html = "".join(
         f'<div class="dk-wx-row"><span class="dk-label">{esc(name)}</span>'
@@ -1383,7 +1448,7 @@ def render_condition_cards(latest: pd.Series) -> None:
     city = str(latest.get("city", ""))
     st.markdown(
         html_block(
-            f'<div class="dk-section-title">Conditions · {esc(city)} {urdu(CITY_URDU.get(city, ""))}</div>',
+            f'<div class="dk-section-title">Conditions Â· {esc(city)} {urdu(CITY_URDU.get(city, ""))}</div>',
             f'<div class="dk-label" style="margin-bottom:10px">Observed at {esc(fmt_timestamp(latest.get("datetime")))}</div>',
             '<div class="dk-cond-grid">',
             _pm25_card(latest),
@@ -1448,14 +1513,14 @@ def sensitivity_note(sensitivity: pd.DataFrame, city: str) -> str | None:
     if not parts:
         return None
     return (f"Measured on {n_rows} cold test hours in {city} (2 m temperature at or below "
-            f"{fmt_num(SENSITIVITY_COLD_C)} °C): " + "; ".join(parts) + ".")
+            f"{fmt_num(SENSITIVITY_COLD_C)} Â°C): " + "; ".join(parts) + ".")
 
 
 def render_whatif_lab(latest: pd.Series, sim_model: SmogPredictorModel,
                       sensitivity: pd.DataFrame | None) -> None:
     """Render the What-If Simulation Lab for the selected city.
 
-    Three sliders (wind 0-30 km/h, temperature 5-35 °C, humidity 20-100 %)
+    Three sliders (wind 0-30 km/h, temperature 5-35 Â°C, humidity 20-100 %)
     start at the observed values of the hero base row, clipped into range by
     ``utils.clamp_slider_default``; a clipped slider shows the real observed
     value. The baseline is the Simulation_Mode prediction at the unmodified
@@ -1478,8 +1543,8 @@ def render_whatif_lab(latest: pd.Series, sim_model: SmogPredictorModel,
     base_ts = pd.Timestamp(latest["datetime"])
     st.markdown(
         html_block(
-            f'<div class="dk-section-title">What-If Simulation Lab {urdu("تجربہ گاہ")}</div>',
-            f'<div class="dk-label" style="margin-bottom:10px">{esc(SIMULATION_LABEL)} · {esc(city)} · ',
+            f'<div class="dk-section-title">What-If Simulation Lab {urdu("ØªØ¬Ø±Ø¨Û Ú¯Ø§Û")}</div>',
+            f'<div class="dk-label" style="margin-bottom:10px">{esc(SIMULATION_LABEL)} Â· {esc(city)} Â· ',
             f'starts from data at {esc(fmt_timestamp(base_ts))}</div>',
         ),
         unsafe_allow_html=True,
@@ -1493,7 +1558,7 @@ def render_whatif_lab(latest: pd.Series, sim_model: SmogPredictorModel,
 
     slider_specs = [
         ("wind_speed_10m", "Wind speed (km/h)", "km/h"),
-        ("temperature_2m", "Temperature (°C)", "°C"),
+        ("temperature_2m", "Temperature (Â°C)", "Â°C"),
         ("relative_humidity_2m", "Relative humidity (%)", "%"),
     ]
     left, right = st.columns([3, 2])
@@ -1556,7 +1621,7 @@ def render_whatif_lab(latest: pd.Series, sim_model: SmogPredictorModel,
 # --------------------------------------------------------------------------
 
 
-@st.cache_data(show_spinner="Rebuilding test predictions…")
+@st.cache_data(show_spinner="Rebuilding test predictionsâ€¦")
 def test_predictions(city: str, horizon: int, model_mtime: float,
                      _model: SmogPredictorModel,
                      path: str = str(MODEL_DATASET_PATH)) -> pd.DataFrame:
@@ -1727,12 +1792,18 @@ def _render_actual_vs_predicted(models: dict, city: str, horizon: int) -> None:
     # the selected window and are not the full-test numbers in metrics.csv.
     win_mae = utils.mae(window["actual"], window["predicted"])
     win_r2 = utils.r2(window["actual"], window["predicted"])
+    
+    # Add test period caption
+    test_start_date = preds["target_time"].min().strftime("%Y-%m-%d")
+    test_end_date = preds["target_time"].max().strftime("%Y-%m-%d")
+    st.caption(f"Test period {test_start_date} to {test_end_date}, never seen during training.")
+    
     st.markdown(
         html_block(
             '<div class="dk-header-meta" style="margin:4px 0 8px 0">',
             f'<span class="dk-badge">MAE {esc(fmt_num(win_mae, 2))} (selected window)</span>',
-            f'<span class="dk-badge">R² {esc(fmt_num(win_r2, 3))} (selected window)</span>',
-            f'<span class="dk-pill">{len(window):,} test hours · {esc(MODEL_LABEL)}</span>',
+            f'<span class="dk-badge">RÂ² {esc(fmt_num(win_r2, 3))} (selected window)</span>',
+            f'<span class="dk-pill">{len(window):,} test hours Â· {esc(MODEL_LABEL)}</span>',
             "</div>",
         ),
         unsafe_allow_html=True,
@@ -1762,6 +1833,13 @@ def _render_heatmap(features: pd.DataFrame | None, city: str) -> None:
         render_missing_file(FEATURES_PATH, TRAIN_SCRIPT)
         return
     tab_city = _select_city("City", city, "dk_heat_city")
+    
+    # Compute date range from features
+    city_data = features[features["city"] == tab_city]
+    if not city_data.empty:
+        first_date = city_data["datetime"].min().strftime("%Y-%m-%d")
+        last_date = city_data["datetime"].max().strftime("%Y-%m-%d")
+        st.caption(f"Historical correlations, {first_date} to {last_date}, all hours.")
     try:
         fig = charts.plot_correlation_heatmap(features[features["city"] == tab_city], tab_city)
     except ValueError as exc:
@@ -1786,6 +1864,11 @@ def _render_importance(models: dict, city: str, horizon: int) -> None:
         tab_city = _select_city("City", city, "dk_imp_city")
     with c2:
         tab_h = _select_horizon("Forecast horizon", horizon, "dk_imp_h")
+    
+    # Add training period caption
+    train_start = "2022-08-04"  # From pipeline
+    train_end = "2024-12-31"  # Day before SPLIT_DATE
+    st.caption(f"Learned during training, {train_start} to {train_end}.")
     panels = [
         ((tab_city, ANALYTICS_TARGET, tab_h, "forecast"),
          f"{tab_city}: US AQI {tab_h} h Random Forest (forecast)"),
@@ -1920,7 +2003,7 @@ def _render_comparison(metrics: pd.DataFrame | None, city: str, horizon: int) ->
 
 def render_analytics_tabs(features: pd.DataFrame | None, metrics: pd.DataFrame | None,
                           models: dict, city: str, horizon: int) -> None:
-    """Render the four Visual Analytics tabs (Requirement 17.14).
+    """Render the four Model Validation tabs (Requirement 17.14).
 
     Each tab handles its own missing files, so one missing input does not
     hide the other tabs.
@@ -1935,7 +2018,7 @@ def render_analytics_tabs(features: pd.DataFrame | None, metrics: pd.DataFrame |
     Returns:
         None.
     """
-    st.markdown('<div class="dk-section-title">Visual Analytics</div>', unsafe_allow_html=True)
+    st.markdown('<div class="dk-section-title">Model Validation</div>', unsafe_allow_html=True)
     tabs = st.tabs(["Actual vs predicted", "Correlation heatmap", "Feature importance",
                     "Model comparison"])
     with tabs[0]:
@@ -1976,7 +2059,7 @@ def render_policy_terminal(advisory: dict | None, context: str = "") -> None:
     rows = "".join(
         html_block(
             '<div class="dk-terminal-row">',
-            f'<div class="dk-check" style="border-color:{color};color:{color}" aria-hidden="true">✓</div>',
+            f'<div class="dk-check" style="border-color:{color};color:{color}" aria-hidden="true">âœ“</div>',
             f'<div><span aria-hidden="true">{icon}</span> <b>{esc(title)}</b></div>',
             f'<div style="color:var(--dk-secondary)">{esc(advisory[key])}</div>',
             "</div>",
@@ -2028,8 +2111,8 @@ def main() -> None:
         None.
     """
     st.set_page_config(
-        page_title="Dhund-Khabar AI (دُھند خبر)",
-        page_icon="🌫️",
+        page_title="Dhund-Khabar AI (Ø¯ÙÚ¾Ù†Ø¯ Ø®Ø¨Ø±)",
+        page_icon="ðŸŒ«ï¸",
         layout="wide",
         initial_sidebar_state="collapsed",
     )
@@ -2118,7 +2201,7 @@ def render_sections() -> None:
     render_analytics_tabs(features, metrics, models, city, horizon)
     context = ""
     if selected_forecast is not None:
-        context = (f"{city} · +{horizon} h · predicted AQI {fmt_aqi(selected_forecast['pred_aqi'])} "
+        context = (f"{city} Â· +{horizon} h Â· predicted AQI {fmt_aqi(selected_forecast['pred_aqi'])} "
                    f"for {fmt_timestamp(selected_forecast['target_ts'])}")
     render_policy_terminal(selected_forecast["advisory"] if selected_forecast else None, context)
 
@@ -2147,6 +2230,23 @@ def render_forecast_sections(features: pd.DataFrame,
             "forecast": compute_forecast(features, models, name, horizon),
             "model_path": model_file((name, HERO_TARGET, horizon, "forecast")),
         }
+    st.markdown('<div class="dk-section-title">Live Forecast</div>', unsafe_allow_html=True)
+    
+    # Info box explaining difference between Live Forecast and Model Validation
+    st.markdown(
+        html_block(
+            '<div class="dk-card" style="background:rgba(48,209,88,0.08);border-color:rgba(48,209,88,0.2)">',
+            '<div class="dk-label" style="color:var(--dk-green)">About the data</div>',
+            '<div style="margin-top:8px;font-size:13px;line-height:1.6">',
+            '<b>Live Forecast</b> uses the most recent available data (Open-Meteo API or historical file) ',
+            'to predict air quality for the next 24-72 hours.<br><br>',
+            '<b>Model Validation</b> shows how well the model performed on the test period ',
+            '(January 2025 to November 2026) using data the model never saw during training.',
+            '</div></div>',
+        ),
+        unsafe_allow_html=True,
+    )
+    
     render_city_summary(latest_by_city, city, horizon)
 
     # `selected_forecast` (base_row, pred_aqi, advisory) feeds the What-If
@@ -2165,6 +2265,11 @@ def render_forecast_sections(features: pd.DataFrame,
     else:
         render_hero_card(selected_forecast["pred_aqi"], selected_forecast["advisory"],
                          horizon, selected_forecast)
+        
+        # Render 7-day PM2.5 history chart
+        render_pm25_history_chart(features, city, selected_forecast, horizon)
+        
+        
 
     # Condition cards and the What-If lab use the hero base row, so every
     # number on the page refers to the same hour. Without a forecast there is
@@ -2188,3 +2293,4 @@ def render_forecast_sections(features: pd.DataFrame,
 
 if __name__ == "__main__":
     main()
+

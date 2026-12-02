@@ -14,3 +14,15 @@ venv/
 # models/ is rebuilt by:          python scripts/train_all.py
 data/processed/
 models/
+
+# Temporary modification scripts (don't commit these)
+*_backup.py
+modify_*.py
+apply_*.py
+remove_*.py
+cleanup_*.ps1
+
+# Optional documentation (commit if you want to keep history)
+# CHANGES_SUMMARY.txt
+# IMPLEMENTATION_COMPLETE.md
+# WORKSPACE_AUDIT.md
