@@ -22,7 +22,13 @@ apply_*.py
 remove_*.py
 cleanup_*.ps1
 
+# Local notes & assistant context (don't commit/push these)
+CHANGES_SUMMARY.txt
+FINAL_STATUS.md
+GITHUB_PUSH_GUIDE.md
+PROJECT_CONTEXT_FOR_AI.md
+URDU_ENCODING_FIX.md
+WORKSPACE_AUDIT.md
+
 # Optional documentation (commit if you want to keep history)
-# CHANGES_SUMMARY.txt
 # IMPLEMENTATION_COMPLETE.md
-# WORKSPACE_AUDIT.md

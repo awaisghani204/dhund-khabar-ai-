@@ -11,7 +11,8 @@ Plain functions only. Parameter names were taken from the current docs:
   relative_humidity_2m (%), surface_pressure (hPa), wind_speed_10m (km/h),
   wind_direction_10m (degrees), precipitation (mm).
 
-forecast_days=0 and past_days are sent to both endpoints. No API key.
+forecast_days=1 and past_days are sent to both endpoints so today's elapsed
+hours are included; drop_future_rows() strips any hours later than now. No API key.
 """
 
 from __future__ import annotations
@@ -161,8 +162,8 @@ def _assemble(city: str, air: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFra
 def drop_future_rows(frame: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.DataFrame:
     """Remove rows later than the Pakistan clock.
 
-    forecast_days=0 omits tomorrow, but later hours of today are still in the
-    payload. Those hours have not happened.
+    forecast_days=1 includes today's hours, including later hours of today
+    that have not happened yet. Those future hours are removed here.
     """
     clock = _now_local() if now is None else pd.Timestamp(now)
     stamps = pd.to_datetime(frame["datetime"])
@@ -205,7 +206,7 @@ def _request_city(city: str, past_days: int) -> pd.DataFrame:
         "longitude": longitude,
         "timezone": TIMEZONE,
         "past_days": past_days,
-        "forecast_days": 0,
+        "forecast_days": 1,
     }
     air = _hourly_frame(_get_json(AIR_QUALITY_URL, {**common, "hourly": AIR_QUALITY_HOURLY}))
     weather = _hourly_frame(_get_json(WEATHER_URL, {**common, "hourly": WEATHER_HOURLY}))

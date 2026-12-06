@@ -66,7 +66,7 @@ def test_schema_and_future_rows_removed(monkeypatch: pytest.MonkeyPatch) -> None
     def fake_get(url, params, timeout):
         calls.append(url)
         assert params["timezone"] == "Asia/Karachi"
-        assert params["forecast_days"] == 0
+        assert params["forecast_days"] == 1
         assert params["past_days"] == 7
         assert timeout == live_data.REQUEST_TIMEOUT_SECONDS
         return _Response(url)
